@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fetch API</title>
+  <style>
+    :root {
+      --bg: #f4f4f9;
+      --text: #222;
+      --card: #fff;
+      --accent: #6c63ff;
+      --muted: #555;
+    }
+
+    body.dark {
+      --bg: #1a1a1d;
+      --text: #f4f4f9;
+      --card: #242427;
+      --accent: #ff9800;
+      --muted: #aaa;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #search {
+      padding: 10px;
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button.toggle {
+      background: var(--accent);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button.toggle:hover {
+      opacity: 0.8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .avatar {
+      font-size: 40px;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 10px 0 5px;
+      text-align: center;
+    }
+
+    .info {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <input type="text" id="search" placeholder="🔍 Поиск пользователей...">
+    <button class="toggle" id="toggleMode">🌙 Dark Mode</button>
+  </header>
+
+  <main>
+    <div class="grid" id="userGrid"></div>
+  </main>
+
+  <script>
+    const userGrid = document.getElementById('userGrid');
+    const searchInput = document.getElementById('search');
+    const toggleBtn = document.getElementById('toggleMode');
+
+    let users = [];
+    let dark = false;
+
+    async function fetchUsers() {
+      try {
+        const res = await fetch('https://jsonplaceholder.typicode.com/users');
+        if (!res.ok) throw new Error('Ошибка загрузки');
+        users = await res.json();
+        renderUsers(users);
+      } catch (e) {
+        userGrid.innerHTML = `<p style="color:red">${e.message}</p>`;
+      }
+    }
+
+    function renderUsers(list) {
+      userGrid.innerHTML = list.map(u => `
+        <div class="card">
+          <div class="avatar">👤</div>
+          <h2>${u.name}</h2>
+          <div class="info">📧 <span>${u.email}</span></div>
+          <div class="info">📞 <span>${u.phone}</span></div>
+          <div class="info">🏠 <span>${u.address.city}, ${u.address.street}</span></div>
+        </div>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = users.filter(u =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q)
+      );
+      renderUsers(filtered);
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      dark = !dark;
+      document.body.classList.toggle('dark', dark);
+      toggleBtn.textContent = dark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
+
+    fetchUsers();
+  </script>
+</body>
+</html>
